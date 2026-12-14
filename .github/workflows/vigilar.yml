@@ -33,7 +33,7 @@ jobs:
           RES=$(python vigilante.py revisar 2>err.txt || true)
           echo "Resultado: $RES"; tail -3 err.txt || true
           TITULO="DIAN: HAY CITA"
-          if [ "$SIMULAR" = "true" ]; then RES="HAY"; TITULO="PRUEBA (no es real)"; fi
+          if [ "$SIMULAR" = "true" ]; then RES="HAY"; TITULO="PRUEBA NO ES REAL"; fi
           if [ "$RES" = "HAY" ] && [ -n "$NTFY_CANAL" ]; then
             curl -s -H "Title: $TITULO" -H "Priority: urgent" -H "Tags: rotating_light" \
               -d "HAY CITA en la DIAN (Devoluciones, videoatencion). Entre ya: https://agendamiento.dian.gov.co/" \
