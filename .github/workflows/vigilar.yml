@@ -1,0 +1,33 @@
+name: Vigilar citas DIAN
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: vigilar
+  cancel-in-progress: true
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar navegador
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Revisar la DIAN
+        id: revisar
+        env:
+          NTFY_CANAL: ${{ secrets.NTFY_CANAL }}
+        run: |
+          RES=$(python vigilante.py revisar 2>err.txt || true)
+          echo "Resultado: $RES"; tail -3 err.txt || true
+          if [ "$RES" = "HAY" ] && [ -n "$NTFY_CANAL" ]; then
+            curl -s -H "Title: DIAN: HAY CITA" -H "Priority: urgent" -H "Tags: rotating_light" \
+              -d "HAY CITA en la DIAN (Devoluciones, videoatencion). Entre ya: https://agendamiento.dian.gov.co/" \
+              "https://ntfy.sh/$NTFY_CANAL" >/dev/null
+          fi
